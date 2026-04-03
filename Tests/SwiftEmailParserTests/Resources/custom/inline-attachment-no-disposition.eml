@@ -1,0 +1,26 @@
+From: test@example.com
+Content-Type: multipart/related;
+	boundary="outer"
+
+--outer
+Content-Type: multipart/alternative;
+	boundary="inner"
+
+--inner
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+Plain text body
+--inner
+Content-Type: text/html; charset=utf-8
+Content-Transfer-Encoding: 8bit
+
+<html><body><img src="cid:logo">HTML body</body></html>
+--inner--
+--outer
+Content-Type: image/png; name="logo.png"
+Content-Transfer-Encoding: base64
+Content-ID: <logo>
+
+iVBORw0KGgo=
+--outer--
