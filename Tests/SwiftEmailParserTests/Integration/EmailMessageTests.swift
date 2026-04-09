@@ -111,6 +111,63 @@ struct EmailMessageTests {
         #expect(email.header("X-Custom") == "Тест")
     }
 
+    @Test func attachmentFilenameRfc2047Decoded() throws {
+        let raw = """
+            From: test@example.com\r
+            Content-Type: multipart/mixed; boundary="bound"\r
+            \r
+            --bound\r
+            Content-Type: text/plain\r
+            \r
+            Body\r
+            --bound\r
+            Content-Type: application/msword;\r
+            \tname="=?windows-1251?B?yO3x8vDz6vbp?="\r
+            Content-Disposition: attachment;\r
+            \tfilename="=?windows-1251?B?yO3x8vDz6vbp?="\r
+            Content-Transfer-Encoding: base64\r
+            \r
+            AAAA\r
+            --bound--\r\n
+            """
+        let email = try EmailMessage(data: Data(raw.utf8))
+        #expect(email.attachments.count == 1)
+        let filename = email.attachments[0].filename
+        #expect(filename != nil)
+        #expect(filename?.hasPrefix("=?") != true, "Filename should be RFC 2047 decoded, not raw encoded-word")
+        #expect(filename == "Инструкцй")
+    }
+
+    @Test func attachmentFilenameMultiLineRfc2047() throws {
+        let raw = "From: test@example.com\r\n" +
+            "Content-Type: multipart/mixed; boundary=\"bound\"\r\n" +
+            "\r\n" +
+            "--bound\r\n" +
+            "Content-Type: text/plain\r\n" +
+            "\r\n" +
+            "Body\r\n" +
+            "--bound\r\n" +
+            "Content-Type: application/msword;\r\n" +
+            "\tname=\"=?windows-1251?B?yO3x8vDz6vbo/yDv7iDv7uvz9+Xt6P4g7+4g5+Dq4OfgIPEg5O7x8uDi?=\r\n" +
+            "\t=?windows-1251?B?6u7pIOIg8OXj6O7tLmRvYw==?=\"\r\n" +
+            "Content-Disposition: attachment;\r\n" +
+            "\tfilename=\"=?windows-1251?B?yO3x8vDz6vbo/yDv7iDv7uvz9+Xt6P4g7+4g5+Dq4OfgIPEg5O7x8uDi?=\r\n" +
+            "\t=?windows-1251?B?6u7pIOIg8OXj6O7tLmRvYw==?=\"\r\n" +
+            "Content-Transfer-Encoding: base64\r\n" +
+            "\r\n" +
+            "AAAA\r\n" +
+            "--bound--\r\n"
+        let email = try EmailMessage(data: Data(raw.utf8))
+        #expect(email.attachments.count == 1)
+        let filename = email.attachments[0].filename
+        #expect(filename != nil)
+        #expect(filename?.hasPrefix("=?") != true, "Filename must be RFC 2047 decoded")
+        #expect(filename?.hasSuffix(".doc") == true, "Filename must end with .doc")
+        // Full decoded: "Инструкция по получению по заказа с доставкой в регион.doc"
+        #expect(filename?.contains("Инструкция") == true)
+        #expect(filename?.contains("регион") == true)
+    }
+
     @Test func inlineAttachmentWithoutDisposition() throws {
         let raw = """
             From: test@example.com\r

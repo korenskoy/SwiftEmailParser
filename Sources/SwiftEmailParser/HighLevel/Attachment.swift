@@ -21,7 +21,11 @@ public struct Attachment: Sendable {
     public var size: Int { data.count }
 
     init(from part: MimePart) {
-        self.filename = part.filename
+        if let raw = part.filename {
+            self.filename = Rfc2047.decode(raw)
+        } else {
+            self.filename = nil
+        }
         self.mimeType = part.contentType.mimeType
         self.data = part.content
         self.contentId = part.contentId
