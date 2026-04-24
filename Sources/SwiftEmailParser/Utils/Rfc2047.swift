@@ -118,12 +118,45 @@ public enum Rfc2047 {
             rawBytes = decodeQEncoding(encodedData)
         }
 
-        // Convert from charset to UTF-8 bytes
+        // Convert from charset to UTF-8 bytes.
+        // RFC 2047 §5 forbids whitespace inside encoded-text; some senders still
+        // embed raw CR/LF/TAB in the base64/Q payload (ivi.ru, some marketing blasts).
+        // Headers are single-line after unfolding, so any CR/LF/TAB in the decoded
+        // output is garbage — collapse to a single space, matching Thunderbird's
+        // MimeHeaders_get_decoded_addr behavior.
         let encoding = CharsetUtils.encoding(forCharset: charset)
         if let str = String(data: rawBytes, encoding: encoding) {
-            return (Array(str.utf8), i)
+            return (Array(sanitizeHeaderWhitespace(str).utf8), i)
         }
-        return (Array(rawBytes), i)
+        return (sanitizeHeaderWhitespaceBytes(Array(rawBytes)), i)
+    }
+
+    /// Replace CR, LF, TAB inside a decoded encoded-word with a single space.
+    /// Other control chars are left alone (some charsets emit C0 as legit text,
+    /// e.g. \b in Windows-1252 aliases). See Thunderbird mimehdrs.cpp.
+    private static func sanitizeHeaderWhitespace(_ s: String) -> String {
+        guard s.contains(where: { $0 == "\r" || $0 == "\n" || $0 == "\t" }) else { return s }
+        var out = String()
+        out.reserveCapacity(s.count)
+        for ch in s {
+            if ch == "\r" || ch == "\n" || ch == "\t" {
+                out.append(" ")
+            } else {
+                out.append(ch)
+            }
+        }
+        return out
+    }
+
+    /// Byte-level fallback when charset decoding failed.
+    private static func sanitizeHeaderWhitespaceBytes(_ b: [UInt8]) -> [UInt8] {
+        var out = b
+        for idx in out.indices {
+            if out[idx] == 0x0D || out[idx] == 0x0A || out[idx] == 0x09 {
+                out[idx] = 0x20
+            }
+        }
+        return out
     }
 
     /// Decode Q-encoding (RFC 2047 §4.2): like quoted-printable but _ means space.

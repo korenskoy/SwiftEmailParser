@@ -54,4 +54,26 @@ struct Rfc2047Tests {
         let input = "Simple subject line"
         #expect(Rfc2047.decode(input) == input)
     }
+
+    // Real-world: ivi.ru embeds a raw LF byte inside the base64 payload of the
+    // first encoded-word, producing a multiline Subject. RFC 2047 §5 forbids
+    // whitespace in encoded-text; MUAs (Thunderbird, Apple Mail, K-9) collapse
+    // such CR/LF/TAB into a single space inside the decoded output.
+    @Test func decodeStripsRawNewlinesInsideEncodedWord() {
+        // base64 "IArQkNCy0YLQvtC/0YDQvtC00LvQtdC90LjQtSDQv9C+0LTQv9C40YHQutC4"
+        // decodes to " \nАвтопродление подписки" (leading space, literal LF).
+        let input = "=?UTF-8?b?IArQkNCy0YLQvtC/0YDQvtC00LvQtdC90LjQtSDQv9C+0LTQv9C40YHQutC4?= " +
+                    "=?UTF-8?b?INCY0LLQuCDQsdGL0LvQviDQvtGC0LrQu9GO0YfQtdC90L4=?="
+        let decoded = Rfc2047.decode(input)
+        #expect(!decoded.contains("\n"))
+        #expect(!decoded.contains("\r"))
+        #expect(!decoded.contains("\t"))
+        #expect(decoded.contains("Автопродление подписки"))
+        #expect(decoded.contains("Иви было отключено"))
+    }
+
+    @Test func decodeStripsCarriageReturnAndTabInsideEncodedWord() {
+        // Q-encoded CR (=0D), LF (=0A), TAB (=09) must all become spaces.
+        #expect(Rfc2047.decode("=?utf-8?Q?A=0DB=0AC=09D?=") == "A B C D")
+    }
 }
