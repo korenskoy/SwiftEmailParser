@@ -7,21 +7,38 @@ public enum Rfc2047 {
     /// Adjacent encoded-words separated only by whitespace are concatenated
     /// (whitespace between them is ignored per RFC 2047 §6.2).
     public static func decode(_ value: String) -> String {
-        decode(Data(value.utf8))
+        decode(Data(value.utf8), fallbackCharset: nil)
+    }
+
+    /// Decode a header string with an explicit fallback charset for raw 8-bit
+    /// bytes that are not wrapped in encoded-words (e.g. APEHA.ru subjects).
+    public static func decode(_ value: String, fallbackCharset: String?) -> String {
+        decode(Data(value.utf8), fallbackCharset: fallbackCharset)
     }
 
     /// Decode from raw header value bytes.
     public static func decode(_ data: Data) -> String {
+        decode(data, fallbackCharset: nil)
+    }
+
+    /// Decode from raw header bytes, using `fallbackCharset` for any non-ASCII
+    /// bytes that sit outside encoded-words. Mirrors Thunderbird's
+    /// `convert8BitHeader(headerValue, fallbackCharset)` in jsmime.mjs.
+    public static func decode(_ data: Data, fallbackCharset: String?) -> String {
         data.withUnsafeBytes { rawBuffer in
             guard let base = rawBuffer.baseAddress?.assumingMemoryBound(to: UInt8.self) else {
                 return String(data: data, encoding: .utf8) ?? ""
             }
             let bytes = UnsafeBufferPointer(start: base, count: rawBuffer.count)
-            return decode(bytes)
+            return decode(bytes, fallbackCharset: fallbackCharset)
         }
     }
 
     static func decode(_ bytes: UnsafeBufferPointer<UInt8>) -> String {
+        decode(bytes, fallbackCharset: nil)
+    }
+
+    static func decode(_ bytes: UnsafeBufferPointer<UInt8>, fallbackCharset: String?) -> String {
         let count = bytes.count
         guard count > 0 else { return "" }
 
@@ -63,9 +80,24 @@ public enum Rfc2047 {
             i += 1
         }
 
-        return String(bytes: result, encoding: .utf8)
-            ?? String(bytes: result, encoding: .windowsCP1252)
-            ?? String(bytes: result, encoding: .isoLatin1)
+        return finalizeDecodedBytes(result, fallbackCharset: fallbackCharset)
+    }
+
+    /// Convert the collected byte buffer to a String using a best-effort chain:
+    /// ASCII → UTF-8 → caller-supplied fallback charset → auto-detector → CP1252.
+    /// Matches Thunderbird's `convert8BitHeader` behavior.
+    private static func finalizeDecodedBytes(_ bytes: [UInt8], fallbackCharset: String?) -> String {
+        if bytes.allSatisfy({ $0 < 0x80 }) {
+            return String(bytes: bytes, encoding: .ascii) ?? ""
+        }
+        if let s = String(bytes: bytes, encoding: .utf8) { return s }
+        if let cs = fallbackCharset, !cs.isEmpty {
+            let enc = CharsetUtils.encoding(forCharset: cs)
+            if enc != .utf8, let s = String(bytes: bytes, encoding: enc) { return s }
+        }
+        if let s = CharsetDetector.decode(Data(bytes)) { return s }
+        return String(bytes: bytes, encoding: .windowsCP1252)
+            ?? String(bytes: bytes, encoding: .isoLatin1)
             ?? ""
     }
 

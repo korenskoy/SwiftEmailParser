@@ -30,9 +30,14 @@ public struct EmailMessage: Sendable {
     // MARK: - Headers
 
     /// The decoded Subject.
+    /// Works directly on the raw header bytes so that legacy 8-bit headers
+    /// (e.g. CP1251 from APEHA.ru with no `Content-Type`) survive — they
+    /// would otherwise be discarded by `Header.value`'s UTF-8/ASCII gate.
     public var subject: String? {
-        guard let raw = mimeMessage.headers.value(for: .subject) else { return nil }
-        return Rfc2047.decode(raw.trimmingCharacters(in: .whitespaces))
+        guard let rawValue = mimeMessage.headers[.subject]?.rawValue else { return nil }
+        let trimmed = trimAsciiWhitespace(rawValue)
+        guard !trimmed.isEmpty else { return nil }
+        return Rfc2047.decode(trimmed, fallbackCharset: effectiveBodyCharset())
     }
 
     /// The From addresses.
@@ -93,8 +98,10 @@ public struct EmailMessage: Sendable {
 
     /// Access any header by name (RFC 2047 decoded).
     public func header(_ name: String) -> String? {
-        guard let raw = mimeMessage.headers.first(named: name)?.value else { return nil }
-        return Rfc2047.decode(raw.trimmingCharacters(in: .whitespaces))
+        guard let rawValue = mimeMessage.headers.first(named: name)?.rawValue else { return nil }
+        let trimmed = trimAsciiWhitespace(rawValue)
+        guard !trimmed.isEmpty else { return nil }
+        return Rfc2047.decode(trimmed, fallbackCharset: effectiveBodyCharset())
     }
 
     // MARK: - Body
@@ -143,11 +150,57 @@ public struct EmailMessage: Sendable {
     // MARK: - Private Helpers
 
     private func parseAddresses(for id: HeaderId) -> [EmailAddress] {
-        guard let raw = mimeMessage.headers.value(for: id) else { return [] }
-        let decoded = Rfc2047.decode(raw)
+        guard let rawValue = mimeMessage.headers[id]?.rawValue else { return [] }
+        let decoded = Rfc2047.decode(rawValue, fallbackCharset: effectiveBodyCharset())
         return AddressParser.parse(decoded).allMailboxes.map {
             EmailAddress(name: $0.name, address: $0.address)
         }
+    }
+
+    /// Walk the body tree and return the `charset` parameter of the first
+    /// `text/*` part that declares one. Used as Thunderbird-style fallback
+    /// charset for headers whose bytes are not wrapped in encoded-words.
+    /// Returns nil if no `text/*` part declares a charset — callers then fall
+    /// back to `CharsetDetector`.
+    private func effectiveBodyCharset() -> String? {
+        findBodyCharset(in: mimeMessage.body)
+    }
+
+    private func findBodyCharset(in entity: MimeEntity?) -> String? {
+        guard let entity else { return nil }
+        if let part = entity as? MimePart {
+            if part.contentType.mediaType == "text",
+               let cs = part.contentType.charset, !cs.isEmpty {
+                return cs
+            }
+            return nil
+        }
+        if let multipart = entity as? Multipart {
+            for child in multipart.children {
+                if let cs = findBodyCharset(in: child) { return cs }
+            }
+            return nil
+        }
+        if let msgPart = entity as? MessagePart {
+            return findBodyCharset(in: msgPart.message.body)
+        }
+        return nil
+    }
+
+    /// Trim leading/trailing ASCII whitespace (SP, HTAB, CR, LF) from raw header
+    /// bytes without assuming any text encoding.
+    private func trimAsciiWhitespace(_ data: Data) -> Data {
+        var start = data.startIndex
+        var end = data.endIndex
+        while start < end, isAsciiWhitespace(data[start]) { start = data.index(after: start) }
+        while end > start, isAsciiWhitespace(data[data.index(before: end)]) {
+            end = data.index(before: end)
+        }
+        return data[start..<end]
+    }
+
+    private func isAsciiWhitespace(_ b: UInt8) -> Bool {
+        b == 0x20 || b == 0x09 || b == 0x0D || b == 0x0A
     }
 
     private func findTextPart(in entity: MimeEntity?, subtype: String) -> String? {
