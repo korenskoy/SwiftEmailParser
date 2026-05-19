@@ -1,0 +1,87 @@
+X-Gmail-Received: d7d1151b5482267d6535f5af181bd54f332b8551
+Delivered-To: korenskoy@gmail.com
+Received: by 10.54.62.12 with SMTP id k12cs3027wra;
+        Mon, 9 May 2005 20:44:07 -0700 (PDT)
+Received: by 10.38.78.47 with SMTP id a47mr1239328rnb;
+        Mon, 09 May 2005 20:44:07 -0700 (PDT)
+Return-Path: <korenskoy@gmail.com>
+Received: from ?192.168.0.5? ([80.243.71.246])
+        by mx.gmail.com with ESMTP id 73sm934597rna.2005.05.09.20.44.06;
+        Mon, 09 May 2005 20:44:07 -0700 (PDT)
+Message-ID: <422FD071.8020003@gmail.com>
+Date: Thu, 10 Mar 2005 14:43:29 +1000
+From: =?KOI8-R?Q?=EB=CF=D2=C5=CE=D3=CB=CF=CA_=E1=CE=D4=CF=CE?=
+ <korenskoy@gmail.com>
+User-Agent: Mozilla Thunderbird 1.0.2 (Windows/20050317)
+X-Accept-Language: ru-ru, ru
+MIME-Version: 1.0
+To:  pwr@mail.ru
+Subject: [Fwd: Re: Rambler]
+Content-Type: multipart/mixed;
+ boundary="------------040807040408030805060901"
+
+This is a multi-part message in MIME format.
+--------------040807040408030805060901
+Content-Type: text/plain; charset=KOI8-R; format=flowed
+Content-Transfer-Encoding: 7bit
+
+
+--------------040807040408030805060901
+Content-Type: message/rfc822;
+ name="Re: Rambler"
+Content-Transfer-Encoding: 8bit
+Content-Disposition: inline;
+ filename="Re: Rambler"
+
+Path: newsfeed.rtcomm.ru!ddt.demos.su!not-for-mail
+From: Dmitry Pljonkin <dm2029@mail.domonet.ru>
+Newsgroups: fido7.ru.php
+Subject: Re: Rambler
+Date: Fri, 6 May 2005 23:26:27 +0000 (UTC)
+Organization: Demos online service
+Sender: fido7@ddt.demos.su
+Approved: <gateway@fido7.ru>
+Message-ID: <d5gue6$2o47$1@ddt.demos.su>
+References: <1115318991@p88.f115.n5022.z2.ftn>
+NNTP-Posting-Host: ddt.demos.su
+Mime-Version: 1.0
+Content-Type: text/plain; charset=KOI8-R; format=flowed
+Content-Transfer-Encoding: 8bit
+X-Trace: ddt.demos.su 1115421987 90294 194.87.13.37 (6 May 2005 23:26:27 GMT)
+X-Complaints-To: gatekeeper@fido7.ru
+NNTP-Posting-Date: Fri, 6 May 2005 23:26:27 +0000 (UTC)
+X-BeforeModerator-Path: not-for-mail
+X-BeforeModerator-NNTP-Posting-Host: ppp83-237-225-74.pppoe.mtu-net.ru
+X-BeforeModerator-X-Trace: ddt.demos.su 1115421958 90247 83.237.225.74 (6 May 2005 23:25:58 GMT)
+X-BeforeModerator-X-Complaints-To: gatekeeper@fido7.ru
+X-BeforeModerator-NNTP-Posting-Date: Fri, 6 May 2005 23:25:58 +0000 (UTC)
+User-Agent: Mozilla/5.0 (Windows; U; Windows NT 5.0; en-US; rv:1.7) Gecko/20040514
+X-Accept-Language: ru, en, en-us
+In-Reply-To: <1115318991@p88.f115.n5022.z2.ftn>
+X-Comment-To: Oleg Volkov
+X-FTN-REPLYADDR: Dmitry Pljonkin <dm2029@mail.domonet.ru>
+Xref: newsfeed.rtcomm.ru fido7.ru.php:7613
+
+Hi!
+
+>     Люди, мне сказали странную вещь - будто рамблер сильно снижает рейтинг
+> страницам вида index.php?param=1&param=2&act=dec  и посему нужно всячески
+> изгаляться и пихать свои передаваемые по GET параметры в modrewrite-штуку вида 
+> site.com/1/2/3
+>     Суть вопроса в том - неужто правда? Тогда пол-инета точно отлетает для
+> рамблера... Просветите плиз.
+> 
+
+Не, там, насколько я помню, другая идея. Типа того, что динамические 
+сайты индексируются настолько хорошо, насколько высока их посещаемость. 
+Т.е. если у тебя посещаемость X рыл, то Рамблер тебе проиндексирует A 
+страниц, а если Y рыл - то проиндексирует целых B страниц :)
+
+Кажется как-то так. При регистрации ресурса надо читать все внимательно 
+- где-то там оно было.
+
+
+-- 
+Adios!
+
+--------------040807040408030805060901--

@@ -218,8 +218,10 @@ public enum MimeParser {
         depth: Int
     ) throws -> MessagePart {
         let innerMessage = try parseMessage(&ctx, start: start, end: end)
+        let rawContent = Data(ctx.bytes[start..<end])
         return MessagePart(headers: headers, contentType: contentType,
-                          contentDisposition: disposition, message: innerMessage)
+                          contentDisposition: disposition, message: innerMessage,
+                          rawContent: rawContent)
     }
 
     // MARK: - Leaf Part

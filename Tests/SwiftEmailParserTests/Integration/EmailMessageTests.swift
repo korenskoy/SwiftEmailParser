@@ -216,4 +216,43 @@ struct EmailMessageTests {
         #expect(email.isSigned)
         #expect(!email.isEncrypted)
     }
+
+    /// Thunderbird "Forward As Attachment" produces multipart/mixed with an
+    /// empty text/plain user-comment followed by a message/rfc822 enclosure.
+    /// The enclosure must surface as a chip-attachment (filename + raw RFC822
+    /// bytes), not be silently swallowed into the outer body.
+    @Test func forwardAsAttachmentSurfacedAsChip() throws {
+        guard let url = Bundle.module.url(
+            forResource: "thunderbird-forward-as-attachment",
+            withExtension: "eml",
+            subdirectory: "Resources/custom"
+        ) else {
+            Issue.record("Fixture missing")
+            return
+        }
+        let data = try Data(contentsOf: url)
+        let email = try EmailMessage(data: data)
+
+        // Outer body is empty — the user-comment text/plain carries no content,
+        // and the embedded message must NOT leak into the outer body.
+        #expect((email.textBody ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        #expect(email.htmlBody == nil)
+
+        // The message/rfc822 part is surfaced as exactly one non-inline chip,
+        // named after Content-Disposition filename with .eml suffix appended.
+        #expect(email.attachments.count == 1)
+        let chip = try #require(email.attachments.first)
+        #expect(chip.filename == "Re: Rambler.eml")
+        #expect(chip.mimeType == "message/rfc822")
+        #expect(chip.isInline == false)
+
+        // Raw bytes must contain the inner Subject / From so a downstream
+        // mail client can re-open the saved .eml file. Decode as ISO-8859-1
+        // (1-byte-per-byte) since the body contains raw KOI8-R bytes.
+        let raw = chip.data
+        let asString = String(data: raw, encoding: .isoLatin1) ?? ""
+        #expect(asString.contains("Subject: Re: Rambler"))
+        #expect(asString.contains("From: Dmitry Pljonkin"))
+        #expect(email.hasAttachments)
+    }
 }

@@ -232,10 +232,8 @@ public struct EmailMessage: Sendable {
             return nil
         }
 
-        if let msgPart = entity as? MessagePart {
-            return findTextPart(in: msgPart.message.body, subtype: subtype)
-        }
-
+        // message/rfc822 is surfaced as a chip-attachment (RFC 2046 §5.2.1),
+        // so its inner body must NOT bleed into the outer message's body.
         return nil
     }
 
@@ -257,7 +255,9 @@ public struct EmailMessage: Sendable {
         }
 
         if let msgPart = entity as? MessagePart {
-            collectAttachments(from: msgPart.message.body, into: &result)
+            // Surface the embedded message itself as a chip; do not descend
+            // into it (its inner parts belong to that message, not this one).
+            result.append(Attachment(from: msgPart))
         }
     }
 
