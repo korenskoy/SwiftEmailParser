@@ -7,3 +7,6 @@ DerivedData/
 .swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
 .netrc
 build/
+
+# EPVME dataset — GPL-3.0, not used in tests, too large for git
+Tests/SwiftEmailParserTests/Resources/epvme/*.zip

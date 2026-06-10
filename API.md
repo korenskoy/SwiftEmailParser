@@ -154,7 +154,7 @@ Entry point for parsing. Returns a `MimeMessage` with the full MIME tree.
 
 ```swift
 public enum EmailParser {
-    static func parse(data: Data, options: ParserOptions = .default) throws -> MimeMessage
+    public static func parse(data: Data, options: ParserOptions = .default) throws -> MimeMessage
 }
 ```
 
