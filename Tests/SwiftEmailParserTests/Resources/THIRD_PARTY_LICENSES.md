@@ -46,7 +46,7 @@ distributed with the SwiftEmailParser library itself.
 
 ---
 
-## mime4j/ and mime4j-mimetools/
+## mime4j/
 
 **Source:** https://github.com/apache/james-mime4j  
 **License:** Apache License, Version 2.0  

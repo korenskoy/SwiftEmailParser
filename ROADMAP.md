@@ -1,6 +1,6 @@
 # SwiftEmailParser — Roadmap
 
-Текущее состояние: **MVP готов** (121 тест, 25 файлов исходников, 327 файлов тестовых корпусов из 9 источников).  
+Текущее состояние: **MVP готов** (121 тест, 25 файлов исходников, 416 файлов тестовых корпусов из 10 источников).  
 Библиотека парсит реальные email-сообщения, включая multipart, вложения, RFC 2047, base64/QP, и обрабатывает malformed input.
 
 ### Подключённые тестовые корпуса (327 файлов)
@@ -16,6 +16,7 @@
 | GMime (jstedfast) | 7 | LGPL-2.1 | S/MIME, PGP, message/partial, mbox |
 | nodemailer/mailparser | 10 | MIT-like | OOM/stack overflow edge cases, delivery status, spam |
 | noxxi/mime-is-broken | 50 | MIT | Adversarial/security: hidden content, broken encoding |
+| zbateson/mail-mime-parser | 89 | BSD-2 | Systematic numbered progression, regression tests |
 
 ### Доступные, но ещё не подключённые корпуса
 
@@ -25,7 +26,6 @@
 | Ryan Finnie Torture v1.0 | 1 mbox | Public | Signed messages, multipart nesting |
 | noxxi/mime-is-broken (полный) | 548 | MIT | Остальные 498 adversarial сообщений |
 | stalwartlabs JSON oracle | 99 json | Apache-2.0/MIT | Автоматическое сравнение с ожидаемым результатом |
-| zbateson/mail-mime-parser | 77 | BSD-2 | Systematic numbered progression, regression tests |
 | ProtonMail jsmimeparser | 26 | — | Encrypted subject, shift-JIS, browser MIME edge cases |
 | Thunderbird comm-central | 20+ | MPL-2.0 | ISO-8859-7, attached messages, .eml формат |
 | Hunnysoft MIME Samples | ~40 | Free | Cross-MUA interop (Outlook, Netscape, Eudora, PINE) |
@@ -49,7 +49,7 @@
 - [ ] Добавить Ryan Finnie Torture Test v1.0
 - [ ] Подключить оставшиеся 498 файлов noxxi/mime-is-broken
 - [ ] Подключить stalwartlabs JSON oracle для автоматического сравнения с ожидаемым результатом
-- [ ] Добавить zbateson/mail-mime-parser (77 файлов, systematic coverage)
+- [x] Добавить zbateson/mail-mime-parser (89 файлов, systematic coverage) ✅
 - [ ] Добавить Hunnysoft MIME Samples (cross-MUA interop: Outlook, Eudora, PINE)
 - [ ] Довести success rate на всех корпусах до ≥95%
 
