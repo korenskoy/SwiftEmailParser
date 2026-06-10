@@ -59,7 +59,7 @@ See [API.md](API.md) for the full public API reference.
 
 ## Architecture
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for implementation notes (Russian).
+See [ARCHITECTURE.md](ARCHITECTURE.md) for implementation notes.
 
 ## License
 
