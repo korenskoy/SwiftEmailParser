@@ -41,10 +41,11 @@ public enum MimeParser {
     private static func parseMessage(
         _ ctx: inout ParseContext,
         start: Int,
-        end: Int
+        end: Int,
+        depth: Int = 0
     ) throws -> MimeMessage {
         // Split headers and body
-        let (headers, bodyStart) = parseHeaders(ctx.bytes, from: start, end: end, options: ctx.options)
+        let (headers, bodyStart) = try parseHeaders(ctx.bytes, from: start, end: end, options: ctx.options)
 
         // Determine content type
         let contentType: ContentType
@@ -57,13 +58,15 @@ public enum MimeParser {
         // Parse body
         let body: MimeEntity?
         if bodyStart < end {
+            // `depth` is threaded through so that nested message/rfc822 payloads
+            // keep accumulating toward maxNestingDepth instead of resetting to 0.
             body = try parseEntity(
                 &ctx,
                 headers: headers,
                 contentType: contentType,
                 start: bodyStart,
                 end: end,
-                depth: 0
+                depth: depth
             )
         } else {
             body = nil
@@ -172,7 +175,7 @@ public enum MimeParser {
             guard partStart < partEnd else { continue }
 
             // Each part has its own headers
-            let (partHeaders, partBodyStart) = parseHeaders(ctx.bytes, from: partStart, end: partEnd, options: ctx.options)
+            let (partHeaders, partBodyStart) = try parseHeaders(ctx.bytes, from: partStart, end: partEnd, options: ctx.options)
 
             let partContentType: ContentType
             if let ctValue = partHeaders.value(for: .contentType) {
@@ -217,7 +220,9 @@ public enum MimeParser {
         end: Int,
         depth: Int
     ) throws -> MessagePart {
-        let innerMessage = try parseMessage(&ctx, start: start, end: end)
+        // Count the embedded message as one level deeper so a chain of
+        // forwarded message/rfc822 parts is bounded by maxNestingDepth.
+        let innerMessage = try parseMessage(&ctx, start: start, end: end, depth: depth + 1)
         let rawContent = Data(ctx.bytes[start..<end])
         return MessagePart(headers: headers, contentType: contentType,
                           contentDisposition: disposition, message: innerMessage,
@@ -252,15 +257,18 @@ public enum MimeParser {
 
     /// Parse headers from bytes, handling folding (continuation lines).
     /// Returns (headers, indexOfBodyStart).
+    /// - Throws: `MimeParserError.headerTooLarge` in strict mode when a single
+    ///   (unfolded) header field exceeds `options.maxHeaderLength`.
     static func parseHeaders(
         _ bytes: UnsafeBufferPointer<UInt8>,
         from start: Int,
         end: Int,
         options: ParserOptions
-    ) -> (HeaderList, Int) {
+    ) throws -> (HeaderList, Int) {
         var headers = HeaderList()
         var i = start
         var totalHeaderSize = 0
+        let maxLine = options.maxHeaderLength
 
         while i < end {
             // Check for blank line (end of headers)
@@ -271,13 +279,17 @@ public enum MimeParser {
                 return (headers, i + 2)
             }
 
-            // Read a complete header line (with unfolding)
+            // Read a complete header line (with unfolding).
+            // Appends are capped at `maxLine` so a single pathological header
+            // line cannot allocate an unbounded buffer; `oversized` records that
+            // the cap was hit so we can reject (strict) or truncate (lenient).
             let headerStart = i
             var headerBytes: [UInt8] = []
+            var oversized = false
 
             // Read first line
             while i < end && bytes[i] != ParseUtils.cr && bytes[i] != ParseUtils.lf {
-                headerBytes.append(bytes[i])
+                if headerBytes.count < maxLine { headerBytes.append(bytes[i]) } else { oversized = true }
                 i += 1
             }
             // Skip line ending
@@ -286,14 +298,22 @@ public enum MimeParser {
 
             // Handle folding: continuation lines start with whitespace
             while i < end && (bytes[i] == ParseUtils.space || bytes[i] == ParseUtils.tab) {
-                headerBytes.append(ParseUtils.space) // Replace fold with single space
+                if headerBytes.count < maxLine { headerBytes.append(ParseUtils.space) } else { oversized = true }
                 i += 1 // skip the leading whitespace
                 while i < end && bytes[i] != ParseUtils.cr && bytes[i] != ParseUtils.lf {
-                    headerBytes.append(bytes[i])
+                    if headerBytes.count < maxLine { headerBytes.append(bytes[i]) } else { oversized = true }
                     i += 1
                 }
                 if i < end && bytes[i] == ParseUtils.cr { i += 1 }
                 if i < end && bytes[i] == ParseUtils.lf { i += 1 }
+            }
+
+            if oversized {
+                // Strict callers want to reject the message; lenient callers keep
+                // the value truncated to `maxLine` bytes (already enforced above).
+                if options.strict {
+                    throw MimeParserError.headerTooLarge(maxLine)
+                }
             }
 
             // Parse header name: value

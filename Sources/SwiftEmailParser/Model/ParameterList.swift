@@ -134,14 +134,19 @@ public struct ParameterList: Sendable, Equatable, Sequence {
         var i = value.startIndex
         while i < value.endIndex {
             if value[i] == "%" {
+                // Compute `lo` only after confirming `hi` is a real character:
+                // `value.index(after: endIndex)` traps. A bare trailing "%" must
+                // fall through and be emitted literally, not crash the parser.
                 let hi = value.index(after: i)
-                let lo = value.index(after: hi)
-                if hi < value.endIndex && lo < value.endIndex,
-                   let hv = ParseUtils.hexValue(of: UInt8(value[hi].asciiValue ?? 0)),
-                   let lv = ParseUtils.hexValue(of: UInt8(value[lo].asciiValue ?? 0)) {
-                    result.append(hv << 4 | lv)
-                    i = value.index(after: lo)
-                    continue
+                if hi < value.endIndex {
+                    let lo = value.index(after: hi)
+                    if lo < value.endIndex,
+                       let hv = ParseUtils.hexValue(of: UInt8(value[hi].asciiValue ?? 0)),
+                       let lv = ParseUtils.hexValue(of: UInt8(value[lo].asciiValue ?? 0)) {
+                        result.append(hv << 4 | lv)
+                        i = value.index(after: lo)
+                        continue
+                    }
                 }
             }
             if let av = value[i].asciiValue {

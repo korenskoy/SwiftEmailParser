@@ -141,14 +141,20 @@ public enum AddressParser {
 
         i = cIdx + 1
         var members: [InternetAddress] = []
+        var sawSemicolon = false
 
         while i < bytes.count {
             i = ParseUtils.skipCFWS(in: bytes, from: i)
             if i < bytes.count && bytes[i] == ParseUtils.semicolon {
                 i += 1
+                sawSemicolon = true
                 break
             }
-            if let (addr, nextIdx) = parseAddress(bytes, from: i) {
+            // RFC 5322 §3.4: group members are mailboxes, never nested groups.
+            // Parsing mailboxes directly (instead of the full parseAddress, which
+            // also tries parseGroup) prevents unbounded parseGroup↔parseAddress
+            // recursion — a header full of colons would otherwise overflow the stack.
+            if let (addr, nextIdx) = parseNameAddr(bytes, from: i) ?? parseAddrSpec(bytes, from: i) {
                 members.append(addr)
                 i = nextIdx
                 i = ParseUtils.skipCFWS(in: bytes, from: i)
@@ -157,6 +163,14 @@ public enum AddressParser {
                 break
             }
         }
+
+        // A bare token followed by a colon (e.g. "x:x:x:…") is not a real group:
+        // no member parsed and no closing ';'. Returning nil here lets the caller
+        // fall through to addr-spec/skipToComma in a single pass — without this,
+        // a colon-only header would re-enter parseGroup at every colon, each time
+        // re-scanning the rest of the buffer (O(n²) — a CPU DoS). A genuine empty
+        // group like "undisclosed-recipients:;" still parses because it has a ';'.
+        guard !members.isEmpty || sawSemicolon else { return nil }
 
         return (.group(name: groupName, members: members), i)
     }
