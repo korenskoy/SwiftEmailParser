@@ -1,0 +1,86 @@
+X-Account-Key: account3
+X-UIDL: 000000000000000000
+X-Mozilla-Keys:
+X-Yandex-FolderName: Archives|2012
+Received: from mx.example.com ([127.0.0.1])
+	by mx.example.com with LMTP id 2IKmdNvJ
+	for <alice@example.com>; Wed, 18 Apr 2012 16:02:18 +0400
+Received: from mail-lpp01m010-f54.google.com (mail-lpp01m010-f54.google.com [209.85.215.54])
+	by mx.example.com (nwsmtp/Yandex) with ESMTP id 2Gdu5SaQ-2HdaIgYs;
+	Wed, 18 Apr 2012 16:02:17 +0400
+X-Yandex-Front: mx.example.com
+X-Yandex-TimeMark: 0000000000
+X-Yandex-Spam: 1
+Authentication-Results: mx.example.com; spf=pass (mx.example.com: domain of example.com designates 209.85.215.54 as permitted sender) smtp.mail=bob@example.com
+Received: by lagv3 with SMTP id v3so9289191lag.27
+        for <alice@example.com>; Wed, 18 Apr 2012 05:02:16 -0700 (PDT)
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=google.com; s=20120113;
+        h=from:content-type:subject:date:message-id:to:mime-version:x-mailer
+         :x-gm-message-state;
+        bh=e2LRHDhCb2LaSZv5s0tcchVs5G/TO3Jxm1Vofxtw1VE=;
+        b=izvgDAo+lNG/GhVyQs6DbOCWm+zOhnzG/bB0trTIe/sAwuclY2vZotj84IKue9878c
+         P2UW1kf8ocf4PHFBZOlds6aUwlW8+lz3BVKs9F6S3qxofcjIoFe0OTWNGzKViOzzIzDw
+         1yls0Nt+FfrTupVi4S8Xp/W4ks+11dhP3oQJBk4/wkbS+OxaV8/p/vgbR9/YBSV1P01v
+         hcRlmXC6RDswoIC2WmDB55yJDj18ftZzA3Fw8EB9BrsRYWiJdXBOE6cevC1iXBjLhvXk
+         YdCDH4aZ6HrNfwfdTwbF5lJGkxk0oeEUceH4B1/guJm6aV21OD7prYdeHUXM8hAp1YHy
+         ndRw==
+Received: by 10.152.105.197 with SMTP id go5mr1794506lab.43.1334750536581;
+        Wed, 18 Apr 2012 05:02:16 -0700 (PDT)
+Received: from [192.0.2.150] ([203.0.113.185])
+        by mx.google.com with ESMTPS id o2sm7239335lbd.7.2012.04.18.05.02.08
+        (version=TLSv1/SSLv3 cipher=OTHER);
+        Wed, 18 Apr 2012 05:02:13 -0700 (PDT)
+From: =?koi8-r?B?6dfBziDwxdTSz9c=?= <bob@example.com>
+Content-Type: multipart/alternative; boundary="Apple-Mail=_20E3C498-923C-4D1A-9D33-286BC49DE6F4"
+Subject: GIT
+Date: Wed, 18 Apr 2012 23:02:03 +1100
+Message-Id: <9F58FDC3-0E4A-4A37-9608-7B00B474C69D@example.com>
+To: =?koi8-r?B?4czFy9PFyiDp18HOz9c=?= <alice@example.com>,
+ =?koi8-r?B?88XSx8XKIPPJxM/Sz9c=?= <charlie@example.com>,
+ =?koi8-r?B?5M3J1NLJyiDzzcnSzs/X?= <dave@example.com>,
+ =?koi8-r?B?4c7E0sXKIOvP2szP1w==?= <eve@example.org>
+Mime-Version: 1.0 (Apple Message framework v1257)
+X-Mailer: Apple Mail (2.1257)
+X-Gm-Message-State: ALoCoQlmANFJj5C19vYElv73tKFISvbowyDJZus+J2chUXq5JcT4BonhooybPmbRhtlCb0H6Rf98
+Return-Path: bob@example.com
+X-Yandex-Forward: 00000000000000000000000000000000
+
+
+--Apple-Mail=_20E3C498-923C-4D1A-9D33-286BC49DE6F4
+Content-Transfer-Encoding: base64
+Content-Type: text/plain;
+	charset=us-ascii
+
+TG9yZW0gaXBzdW0gZG9sb3Igc2l0IGFtZXQsIGNvbnNlY3RldHVyIGFkaXBpc2NpbmcgZWxpdC4K
+U2VkIGRvIGVpdXNtb2QgdGVtcG9yIGluY2lkaWR1bnQgdXQgbGFib3JlIGV0IGRvbG9yZSBtYWdu
+YSBhbGlxdWEuClV0IGVuaW0gYWQgbWluaW0gdmVuaWFtLCBxdWlzIG5vc3RydWQgZXhlcmNpdGF0
+aW9uIHVsbGFtY28gbGFib3Jpcy4K
+
+--Apple-Mail=_20E3C498-923C-4D1A-9D33-286BC49DE6F4
+Content-Type: multipart/related;
+	type="text/html";
+	boundary="Apple-Mail=_0BC7D7F4-DF99-4F47-8242-4D6A56F75783"
+
+
+--Apple-Mail=_0BC7D7F4-DF99-4F47-8242-4D6A56F75783
+Content-Transfer-Encoding: quoted-printable
+Content-Type: text/html;
+	charset=us-ascii
+
+<html><head></head><body>Lorem ipsum dolor sit amet, consectetur adipiscing elit.<div>Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</div><div>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</div><div><img id="c9d2ad19-3229-45fe-88e9-7e261251aa76" height="100" width="100" src="cid:13045E5C-F4D9-42C6-BDF9-6B19AAAA43EB@example.net"></div></body></html>
+
+--Apple-Mail=_0BC7D7F4-DF99-4F47-8242-4D6A56F75783
+Content-Transfer-Encoding: base64
+Content-Disposition: inline;
+	filename="black.gif"
+Content-Type: image/gif;
+	name="black.gif"
+Content-Id: <13045E5C-F4D9-42C6-BDF9-6B19AAAA43EB@example.net>
+
+R0lGODlhZABkAIAAAAAAAAAAACwAAAAAZABkAAACc4SPqcvtD6OctNqLs968+w+G4kiW5omm6sq2
+7gvH8kzX9o3n+s73/g8MCofEovGITCqXzKbzCY1Kp9Sq9YrNarfcrvcLDovH5LL5jE6r1+y2+w2P
+y+f0uv2Oz+v3/L7/DxgoOEhYaHiImKi4yNjo+AhpWAAAOw==
+--Apple-Mail=_0BC7D7F4-DF99-4F47-8242-4D6A56F75783--
+
+--Apple-Mail=_20E3C498-923C-4D1A-9D33-286BC49DE6F4--
